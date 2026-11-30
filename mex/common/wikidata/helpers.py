@@ -22,7 +22,16 @@ WIKIDATA_PRIMARY_SOURCE_NAME = "wikidata"
 def get_wikidata_organization_with_locations(
     wikidata_id: str,
 ) -> WikidataOrganizationResult | None:
-    """Get an organization and its country locations from Wikidata."""
+    """Get an organization and its country locations from Wikidata.
+
+    Args:
+        wikidata_id: Wikidata item ID or full URL
+
+    Returns:
+        WikidataOrganizationResult: a pydantic model containing the found organization,
+            a list of the resolved referenced extracted locations and the
+            extracted wikidata primary source
+    """
     primary_source = get_extracted_primary_source_by_name(WIKIDATA_PRIMARY_SOURCE_NAME)
     if primary_source is None:
         msg = "Wikidata primary source not found."
