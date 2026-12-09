@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
+- new template https://github.com/robert-koch-institut/mex-template/releases/tag/2.2.0
 - upgrade mex-model to 5.3.0
 - BREAKING: `contact` of access platforms, activities, primary sources, resources and
   resource series no longer accepts person identifiers
