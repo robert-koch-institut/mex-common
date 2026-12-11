@@ -461,6 +461,7 @@ def test_mapping_model_schema() -> None:
     ("rule", "value_in_primary_source", "expected"),
     [
         (MappingRule[str](forValues=["a", "b"], setValues="foo"), "b", "foo"),
+        (MappingRule[str](forValues=["a", "b"], transformValues=["bar"]), "a", ["bar"]),
         (MappingRule[str](forValues=["a", "b"], setValues="foo"), "c", None),
         (MappingRule[str](forValues=["a"], setValues="foo"), "", None),
         (MappingRule[str](forValues=["a"]), "a", None),
@@ -469,7 +470,8 @@ def test_mapping_model_schema() -> None:
         (MappingRule[str](), "a", None),
     ],
     ids=[
-        "value in forValues",
+        "value in forValues with setValues",
+        "value in forValues with transformValues",
         "value not in forValues",
         "empty value not in forValues",
         "matching rule without setValues",
@@ -488,12 +490,14 @@ def test_mapping_rule_get_mapped_values(
     ("rule", "expected"),
     [
         (MappingRule[str](setValues="foo"), "foo"),
+        (MappingRule[str](transformValues=["bar"]), ["bar"]),
         (MappingRule[str](forValues=[], setValues="foo"), "foo"),
         (MappingRule[str](forValues=["a"], setValues="foo"), None),
         (MappingRule[str](), None),
     ],
     ids=[
-        "no forValues",
+        "no forValues but setValues",
+        "no forValues but transformValues",
         "empty forValues",
         "rule with forValues is ignored",
         "empty rule",
@@ -512,7 +516,7 @@ def mapping_field() -> MappingField[str]:
             {"forValues": ["a"], "setValues": "first"},
             {"forValues": ["a", "b"], "setValues": "second"},
             {"forValues": ["c"]},
-            {"forValues": ["c", "d"], "setValues": "fourth"},
+            {"forValues": ["c", "d"], "transformValues": ["fourth"]},
             {},
             {"setValues": "static"},
         ]
@@ -531,7 +535,7 @@ def mapping_field() -> MappingField[str]:
     ids=[
         "all matching rules",
         "single matching rule",
-        "skips matching rule without setValues",
+        "skips matching rule without setValues or transformValues",
         "no matching rule ignores static rule",
         "empty value",
     ],
