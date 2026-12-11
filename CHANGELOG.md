@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- helpers for getting mappingRule values now also handles `transformValues`
 - vocabulary enums `DatatypeStandardized`, `GeopoliticalResolution` and `HealthStandard`
 - resource fields `geopoliticalResolution` and `relatedActivity`
 - concepts for `CodingSystem` (e.g. `EMDN`, `NCIT`, `HPO`) and `Frequency`
