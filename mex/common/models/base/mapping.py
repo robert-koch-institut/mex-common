@@ -14,6 +14,7 @@ from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, GetCoreSchemaHandler
 from pydantic_core import core_schema
 
+from mex.common.exceptions import MExError
 from mex.common.models.base.model import BaseModel
 from mex.common.types import MergedPrimarySourceIdentifier
 
@@ -25,7 +26,7 @@ _ItemT = TypeVar("_ItemT")
 class _SupportsMappingValues(Protocol[_ValueT_co]):
     """Protocol for items that can resolve static values."""
 
-    def get_static_values(self) -> _ValueT_co | list[str] | None: ...
+    def get_static_values(self) -> _ValueT_co | None: ...
 
 
 class _MappingListMixin:
@@ -46,7 +47,7 @@ class _MappingListMixin:
 
     def get_static_values(
         self: Iterable[_SupportsMappingValues[_ValueT]],
-    ) -> _ValueT | list[str] | None:
+    ) -> _ValueT | None:
         """Return the first static value of any of the items."""
         for item in self:
             static_values = item.get_static_values()
@@ -64,23 +65,39 @@ class MappingRule(PydanticBaseModel, Generic[_ValueT], extra="forbid"):
     rule: Annotated[str | None, Field(title="rule")] = None
     exampleOutputs: Annotated[_ValueT | None, Field(title="exampleOutputs")] = None
 
-    def get_mapped_values(
-        self, value_in_primary_source: str
-    ) -> _ValueT | list[str] | None:
-        """Return setValues or transformValues if the value is listed in forValues."""
+    def get_mapped_values(self, value_in_primary_source: str) -> _ValueT | None:
+        """Return `setValues` if the value is listed in `forValues`."""
         if self.forValues and value_in_primary_source in self.forValues:
-            return self.setValues or self.transformValues
+            return self.setValues
         return None
 
     def get_mappable_values(self) -> list[str]:
         """Return the `forValues` this rule can map."""
         return self.forValues or []
 
-    def get_static_values(self) -> _ValueT | list[str] | None:
-        """Return setValues or transformValues if the rule don't depend on forValues."""
+    def get_static_values(self) -> _ValueT | None:
+        """Return `setValues` if the rule does not depend on `forValues`."""
         if not self.forValues:
-            return self.setValues or self.transformValues
+            return self.setValues
         return None
+
+    def get_transform_values(
+        self, value_in_primary_source: str | None = None
+    ) -> list[str]:
+        """Return `transformValues` as static value or if a forValue is matched.
+
+        Args:
+            value_in_primary_source: Value to look up in the `forValues` of the rule,
+                or `None` to match only a rule that does not depend on `forValues`
+
+        Returns:
+            `transformValues` of the rule if it applies, otherwise an empty list
+        """
+        if value_in_primary_source is None and not self.forValues:
+            return self.transformValues or []
+        if self.forValues and value_in_primary_source in self.forValues:
+            return self.transformValues or []
+        return []
 
 
 class MappingRuleList(_MappingListMixin, list[MappingRule[_ValueT]]):
@@ -115,6 +132,24 @@ class MappingRuleList(_MappingListMixin, list[MappingRule[_ValueT]]):
             mappable_value
             for rule in self
             for mappable_value in rule.get_mappable_values()
+        ]
+
+    def get_transform_values(
+        self, value_in_primary_source: str | None = None
+    ) -> list[str]:
+        """Return the flattened `transformValues` of all applicable mapping rules.
+
+        Args:
+            value_in_primary_source: Value to look up in the `forValues` of the rules,
+                or `None` to match only rules that do not depend on `forValues`
+
+        Returns:
+            Flattened list of `transformValues` of all applicable rules
+        """
+        return [
+            transform_value
+            for rule in self
+            for transform_value in rule.get_transform_values(value_in_primary_source)
         ]
 
 
@@ -210,9 +245,33 @@ class MappingField(PydanticBaseModel, Generic[_ValueT], extra="forbid"):
             return []
         return self.mappingRules.get_mappable_values()
 
-    def get_static_values(self) -> _ValueT | list[str] | None:
+    def get_static_values(self) -> _ValueT | None:
         """Return the first static value of any of the mapping rules."""
         return self.mappingRules.get_static_values()
+
+    def get_transform_values(
+        self,
+        value_in_primary_source: str | None = None,
+        field_in_primary_source: str | None = None,
+        location_in_primary_source: str | None = None,
+    ) -> list[str]:
+        """Return the flattened `transformValues` of all applicable mapping rules.
+
+        Args:
+            value_in_primary_source: Value to look up in the `forValues` of the rules,
+                or `None` to match only rules that do not depend on `forValues`
+            field_in_primary_source: Only match if equal to `fieldInPrimarySource`
+            location_in_primary_source: Only match if equal to
+                `locationInPrimarySource`
+
+        Returns:
+            Flattened list of `transformValues` of all applicable rules
+        """
+        if not self._matches_source(
+            field_in_primary_source, location_in_primary_source
+        ):
+            return []
+        return self.mappingRules.get_transform_values(value_in_primary_source)
 
 
 class MappingFieldList(_MappingListMixin, list[MappingField[_ValueT]]):
@@ -284,6 +343,56 @@ class MappingFieldList(_MappingListMixin, list[MappingField[_ValueT]]):
             for mappable_value in field.get_mappable_values(
                 field_in_primary_source, location_in_primary_source
             )
+        ]
+
+    def get_transform_values(
+        self,
+        value_in_primary_source: str | None = None,
+        field_in_primary_source: str | None = None,
+        location_in_primary_source: str | None = None,
+    ) -> list[str]:
+        """Return the flattened `transformValues` of all applicable mapping fields.
+
+        Args:
+            value_in_primary_source: Value to look up in the `forValues` of the rules,
+                or `None` to match only rules that do not depend on `forValues`
+            field_in_primary_source: Only match fields with this `fieldInPrimarySource`
+            location_in_primary_source: Only match fields with this
+                `locationInPrimarySource`
+
+        Returns:
+            Flattened list of `transformValues` of all applicable rules of all
+            matching fields
+
+        Raises:
+            MExError: If no field in the mapping matches the filters, or if a value
+                is given but no rule of the matching fields has both `forValues`
+                and `transformValues`
+        """
+        matching_fields = [
+            field
+            for field in self
+            if field._matches_source(  # noqa: SLF001
+                field_in_primary_source, location_in_primary_source
+            )
+        ]
+        if not matching_fields:
+            msg = "Cannot get transformValues: no matching field in the mapping"
+            raise MExError(msg)
+        if value_in_primary_source is not None and not any(
+            rule.forValues and rule.transformValues
+            for field in matching_fields
+            for rule in field.mappingRules
+        ):
+            msg = (
+                f"Cannot look up {value_in_primary_source!r}: "
+                "no rule maps it to transformValues"
+            )
+            raise MExError(msg)
+        return [
+            transform_value
+            for field in matching_fields
+            for transform_value in field.get_transform_values(value_in_primary_source)
         ]
 
 
