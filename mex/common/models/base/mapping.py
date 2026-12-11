@@ -25,7 +25,7 @@ _ItemT = TypeVar("_ItemT")
 class _SupportsMappingValues(Protocol[_ValueT_co]):
     """Protocol for items that can resolve static values."""
 
-    def get_static_values(self) -> _ValueT_co | None: ...
+    def get_static_values(self) -> _ValueT_co | list[str] | None: ...
 
 
 class _MappingListMixin:
@@ -46,7 +46,7 @@ class _MappingListMixin:
 
     def get_static_values(
         self: Iterable[_SupportsMappingValues[_ValueT]],
-    ) -> _ValueT | None:
+    ) -> _ValueT | list[str] | None:
         """Return the first static value of any of the items."""
         for item in self:
             static_values = item.get_static_values()
@@ -64,20 +64,22 @@ class MappingRule(PydanticBaseModel, Generic[_ValueT], extra="forbid"):
     rule: Annotated[str | None, Field(title="rule")] = None
     exampleOutputs: Annotated[_ValueT | None, Field(title="exampleOutputs")] = None
 
-    def get_mapped_values(self, value_in_primary_source: str) -> _ValueT | None:
-        """Return `setValues` if the value is listed in `forValues`."""
+    def get_mapped_values(
+        self, value_in_primary_source: str
+    ) -> _ValueT | list[str] | None:
+        """Return setValues or transformValues if the value is listed in forValues."""
         if self.forValues and value_in_primary_source in self.forValues:
-            return self.setValues
+            return self.setValues or self.transformValues
         return None
 
     def get_mappable_values(self) -> list[str]:
         """Return the `forValues` this rule can map."""
         return self.forValues or []
 
-    def get_static_values(self) -> _ValueT | None:
-        """Return `setValues` if the rule does not depend on `forValues`."""
+    def get_static_values(self) -> _ValueT | list[str] | None:
+        """Return setValues or transformValues if the rule don't depend on forValues."""
         if not self.forValues:
-            return self.setValues
+            return self.setValues or self.transformValues
         return None
 
 
@@ -208,7 +210,7 @@ class MappingField(PydanticBaseModel, Generic[_ValueT], extra="forbid"):
             return []
         return self.mappingRules.get_mappable_values()
 
-    def get_static_values(self) -> _ValueT | None:
+    def get_static_values(self) -> _ValueT | list[str] | None:
         """Return the first static value of any of the mapping rules."""
         return self.mappingRules.get_static_values()
 
