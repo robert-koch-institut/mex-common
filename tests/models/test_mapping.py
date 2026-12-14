@@ -3,6 +3,7 @@ from typing import get_origin
 import pytest
 from pydantic_core import PydanticUndefined
 
+from mex.common.exceptions import MExError
 from mex.common.models import (
     EXTRACTED_MODEL_CLASSES,
     EXTRACTED_MODEL_CLASSES_BY_NAME,
@@ -821,3 +822,90 @@ def test_mapping_list_get_mappable_values(
         == expected
     )
     assert MappingFieldList[str]().get_mappable_values() == []
+
+
+@pytest.mark.parametrize(
+    ("rule", "value_in_primary_source", "expected"),
+    [
+        (MappingRule[str](transformValues=["RKI"]), None, ["RKI"]),
+        (MappingRule[str](transformValues=["RKI"]), "a", []),
+        (MappingRule[str](forValues=["a", "b"], transformValues=["RKI"]), "b", ["RKI"]),
+        (MappingRule[str](forValues=["a", "b"], transformValues=["RKI"]), "c", []),
+        (MappingRule[str](forValues=["a"], transformValues=["RKI"]), None, []),
+        (MappingRule[str](forValues=["a"], setValues="foo"), "a", []),
+    ],
+    ids=[
+        "static rule without value",
+        "static rule is ignored for value",
+        "value in forValues",
+        "value not in forValues",
+        "rule with forValues is ignored without value",
+        "matching rule without transformValues",
+    ],
+)
+def test_mapping_rule_get_transform_values(
+    rule: MappingRule[str],
+    value_in_primary_source: str | None,
+    expected: list[str],
+) -> None:
+    assert rule.get_transform_values(value_in_primary_source) == expected
+
+
+def test_mapping_field_get_transform_values() -> None:
+    field = MappingField[list[str]](
+        fieldInPrimarySource="partner",
+        mappingRules=[
+            {"forValues": ["a"], "transformValues": ["first"]},
+            {"forValues": ["a", "b"], "transformValues": ["second"]},
+            {"transformValues": ["static"]},
+            {"setValues": ["default"]},
+        ],
+    )
+    assert field.get_transform_values() == ["static"]
+    assert field.get_transform_values("a") == ["first", "second"]
+    assert field.get_transform_values("x") == []
+    assert field.get_transform_values("a", field_in_primary_source="other") == []
+
+
+def test_mapping_list_get_transform_values() -> None:
+    mapping_list = MappingFieldList(
+        [
+            MappingField[str](
+                mappingRules=[{"forValues": ["a"], "transformValues": ["mapped"]}]
+            ),
+            MappingField[str](mappingRules=[{"transformValues": ["static"]}]),
+        ]
+    )
+    assert mapping_list.get_transform_values() == ["static"]
+    assert mapping_list.get_transform_values("a") == ["mapped"]
+    assert mapping_list.get_transform_values("x") == []
+
+
+def test_mapping_list_get_transform_values_errors() -> None:
+    mapping_list = MappingFieldList(
+        [
+            MappingField[str](
+                fieldInPrimarySource="partner",
+                mappingRules=[{"forValues": ["a"], "transformValues": ["mapped"]}],
+            ),
+            MappingField[str](
+                fieldInPrimarySource="client",
+                mappingRules=[{"transformValues": ["static"]}],
+            ),
+            MappingField[str](
+                fieldInPrimarySource="kind",
+                mappingRules=[
+                    {"forValues": ["a"], "setValues": "set"},
+                    {"transformValues": ["static"]},
+                ],
+            ),
+        ]
+    )
+    with pytest.raises(MExError, match="Cannot look up 'a': no rule maps it"):
+        mapping_list.get_transform_values("a", field_in_primary_source="client")
+    with pytest.raises(MExError, match="Cannot look up 'a': no rule maps it"):
+        mapping_list.get_transform_values("a", field_in_primary_source="kind")
+    with pytest.raises(MExError, match="no matching field in the mapping"):
+        mapping_list.get_transform_values(field_in_primary_source="missing")
+    with pytest.raises(MExError, match="no matching field in the mapping"):
+        MappingFieldList[str]().get_transform_values()
