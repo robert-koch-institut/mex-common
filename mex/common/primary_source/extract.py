@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from mex.common.assets.registry import get_assets_connector
 from mex.common.logging import logger
-from mex.common.primary_source.models import SeedPrimarySource
+from mex.common.seed.models import SeedPrimarySource
 from mex.common.settings import BaseSettings
 
 

@@ -3,10 +3,10 @@ import pytest
 from mex.common.models import (
     ExtractedOrganizationalUnit,
 )
-from mex.common.organigram.models import OrganigramUnit
 from mex.common.organigram.transform import (
     transform_organigram_units_to_organizational_units,
 )
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.types import (
     Link,
     LinkLanguage,
@@ -17,9 +17,9 @@ from mex.common.types import (
 
 
 @pytest.fixture
-def parent_unit() -> OrganigramUnit:
+def parent_unit() -> SeedOrganizationalUnit:
     """Return a parent unit corresponding to the test_data."""
-    return OrganigramUnit(
+    return SeedOrganizationalUnit(
         shortName=[Text(value="PRNT")],
         alternativeName=[Text(value="PRNT Abteilung"), Text(value="PARENT Dept.")],
         identifier="parent-unit",
@@ -28,17 +28,19 @@ def parent_unit() -> OrganigramUnit:
             Text(value="Department", language="en"),
         ],
         email=["pu@example.com", "PARENT@example.com"],
-        website=Link(
-            language=LinkLanguage.EN,
-            title="Example | Parent Department",
-            url="https://www.example.com/departments/parent.html",
-        ),
+        website=[
+            Link(
+                language=LinkLanguage.EN,
+                title="Example | Parent Department",
+                url="https://www.example.com/departments/parent.html",
+            )
+        ],
     )
 
 
 @pytest.fixture
 def extracted_parent_unit(
-    parent_unit: OrganigramUnit,
+    parent_unit: SeedOrganizationalUnit,
     extracted_primary_source_ids: dict[str, MergedPrimarySourceIdentifier],
     rki_organization_id: MergedOrganizationIdentifier,
 ) -> ExtractedOrganizationalUnit:
@@ -49,9 +51,9 @@ def extracted_parent_unit(
 
 
 @pytest.fixture
-def child_unit() -> OrganigramUnit:
+def child_unit() -> SeedOrganizationalUnit:
     """Return a child unit corresponding to the test_data."""
-    return OrganigramUnit(
+    return SeedOrganizationalUnit(
         shortName=[Text(value="C1")],
         alternativeName=[
             Text(value="CHLD"),
@@ -69,8 +71,8 @@ def child_unit() -> OrganigramUnit:
 
 @pytest.fixture
 def extracted_child_unit(
-    child_unit: OrganigramUnit,
-    parent_unit: OrganigramUnit,
+    child_unit: SeedOrganizationalUnit,
+    parent_unit: SeedOrganizationalUnit,
     extracted_primary_source_ids: dict[str, MergedPrimarySourceIdentifier],
     rki_organization_id: MergedOrganizationIdentifier,
 ) -> ExtractedOrganizationalUnit:

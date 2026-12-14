@@ -5,7 +5,7 @@ from mex.common.logging import logger
 from mex.common.models import (
     ExtractedOrganizationalUnit,
 )
-from mex.common.organigram.models import OrganigramUnit
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.types import (
     MergedOrganizationalUnitIdentifier,
     MergedOrganizationIdentifier,
@@ -14,7 +14,7 @@ from mex.common.types import (
 
 
 def transform_organigram_unit_to_extracted_organizational_unit(
-    organigram_unit: OrganigramUnit,
+    organigram_unit: SeedOrganizationalUnit,
     primary_source_id: MergedPrimarySourceIdentifier,
     rki_organization_id: MergedOrganizationIdentifier,
     parent_unit: MergedOrganizationalUnitIdentifier | None = None,
@@ -39,12 +39,12 @@ def transform_organigram_unit_to_extracted_organizational_unit(
         name=organigram_unit.name,
         parentUnit=parent_unit,
         shortName=organigram_unit.shortName,
-        website=[organigram_unit.website] if organigram_unit.website else [],
+        website=organigram_unit.website,
     )
 
 
 def transform_organigram_units_to_organizational_units(
-    organigram_units: Iterable[OrganigramUnit],
+    organigram_units: Iterable[SeedOrganizationalUnit],
     primary_source_id: MergedPrimarySourceIdentifier,
     rki_organization_id: MergedOrganizationIdentifier,
 ) -> list[ExtractedOrganizationalUnit]:

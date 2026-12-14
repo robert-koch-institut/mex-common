@@ -32,5 +32,6 @@ JSON file format
 ----------------
 
 See example file in `assets/raw-data/organigram/organizational_units.json`.
-For mandatory / optional attributes, see model in `mex/common/organigram/models.py`.
+For mandatory / optional attributes, see `SeedOrganizationalUnit` in
+`mex/common/seed/models.py`.
 """

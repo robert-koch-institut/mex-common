@@ -4,12 +4,12 @@ from mex.common.organigram.helpers import (
     find_descendants,
     get_extracted_organizational_unit_with_parents,
 )
-from mex.common.organigram.models import OrganigramUnit
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.types import MergedOrganizationIdentifier, MergedPrimarySourceIdentifier
 
 
 def test_build_child_map(
-    child_unit: OrganigramUnit, parent_unit: OrganigramUnit
+    child_unit: SeedOrganizationalUnit, parent_unit: SeedOrganizationalUnit
 ) -> None:
     test_map = build_child_map(
         [child_unit, child_unit, parent_unit, child_unit, parent_unit]
@@ -19,7 +19,7 @@ def test_build_child_map(
 
 
 def test_find_descendants(
-    child_unit: OrganigramUnit, parent_unit: OrganigramUnit
+    child_unit: SeedOrganizationalUnit, parent_unit: SeedOrganizationalUnit
 ) -> None:
     child_ids = find_descendants(
         [child_unit, child_unit, child_unit, parent_unit, parent_unit],

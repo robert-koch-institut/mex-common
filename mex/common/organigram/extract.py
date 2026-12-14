@@ -5,13 +5,13 @@ from functools import lru_cache
 from mex.common.assets.registry import get_assets_connector
 from mex.common.logging import logger
 from mex.common.models import ExtractedOrganizationalUnit
-from mex.common.organigram.models import OrganigramUnit
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.settings import BaseSettings
 from mex.common.types import MergedOrganizationalUnitIdentifier
 
 
 @lru_cache(maxsize=1)
-def extract_organigram_units() -> list[OrganigramUnit]:
+def extract_organigram_units() -> list[SeedOrganizationalUnit]:
     """Extract organizational units from the organigram JSON file.
 
     Settings:
@@ -24,7 +24,7 @@ def extract_organigram_units() -> list[OrganigramUnit]:
     connector = get_assets_connector()
     raw_units = json.loads(connector.read(settings.organigram_path))
     logger.info("extracted %s organigram units", len(raw_units))
-    return [OrganigramUnit.model_validate(raw) for raw in raw_units]
+    return [SeedOrganizationalUnit.model_validate(raw) for raw in raw_units]
 
 
 def get_unit_synonyms(extracted_unit: ExtractedOrganizationalUnit) -> list[str]:
