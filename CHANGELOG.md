@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changes
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [5.0.0] - 2026-12-14
+
+### Added
+
 - `get_transform_values` mapping model helper
 - vocabulary enums `DatatypeStandardized`, `GeopoliticalResolution` and `HealthStandard`
 - resource fields `geopoliticalResolution` and `relatedActivity`
@@ -40,16 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `mex.common.seed.models`; `website` is now a list, `shortName` is optional and
   `unitOf` was added
 
-### Deprecated
-
 ### Removed
 
 - BREAKING: `Frequency` members `THREE_TIMES_A_YEAR`, `SEMIMONTHLY`,
   `THREE_TIMES_A_MONTH` and `THREE_TIMES_A_WEEK`
-
-### Fixed
-
-### Security
 
 ## [4.0.0] - 2026-11-30
 
