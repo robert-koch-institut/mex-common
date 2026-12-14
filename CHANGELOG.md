@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - update HealthDCAT-AP namespace in `closeMatch` annotations to the official one
 - `documentation` now matches `foaf:page` instead of `dct:isReferencedBy`
 - BREAKING: moved `SeedPrimarySource` to `mex.common.seed.models`, added all fields of
-  `ExtractedPrimarySource` and made `title` required
+  `BasePrimarySource` and made `title` required
 - BREAKING: renamed `OrganigramUnit` to `SeedOrganizationalUnit` and moved it to
   `mex.common.seed.models`; `website` is now a list, `shortName` is optional and
   `unitOf` was added
