@@ -5,12 +5,12 @@ from mex.common.organigram.extract import (
     get_unit_merged_ids_by_emails,
     get_unit_merged_ids_by_synonyms,
 )
-from mex.common.organigram.models import OrganigramUnit
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.types import Text
 
 
 def test_extract_organigram_units(
-    child_unit: OrganigramUnit, parent_unit: OrganigramUnit
+    child_unit: SeedOrganizationalUnit, parent_unit: SeedOrganizationalUnit
 ) -> None:
     units = list(extract_organigram_units())
     assert units == [child_unit, parent_unit]

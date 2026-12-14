@@ -5,7 +5,7 @@ from mex.common.models import (
     MEX_PRIMARY_SOURCE_STABLE_TARGET_ID,
     ExtractedPrimarySource,
 )
-from mex.common.primary_source.models import SeedPrimarySource
+from mex.common.seed.models import SeedPrimarySource
 
 
 def transform_seed_primary_source_to_extracted_primary_source(
@@ -21,8 +21,13 @@ def transform_seed_primary_source_to_extracted_primary_source(
     """
     return ExtractedPrimarySource(
         identifierInPrimarySource=primary_source.identifier,
-        title=primary_source.title,
         hadPrimarySource=MEX_PRIMARY_SOURCE_STABLE_TARGET_ID,
+        alternativeTitle=primary_source.alternativeTitle,
+        description=primary_source.description,
+        documentation=primary_source.documentation,
+        locatedAt=primary_source.locatedAt,
+        title=primary_source.title,
+        version=primary_source.version,
     )
 
 
