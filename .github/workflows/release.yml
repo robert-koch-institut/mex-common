@@ -126,9 +126,25 @@ jobs:
         run: |
           sigstore sign dist/*
 
+      - name: Draft release announcement
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          # prepend a copy-pastable snippet for the release channel to the notes
+          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="${TAG}" --jq .body > notes.md
+          {
+            printf '## Announcement\n\n```markdown\n'
+            mex get-announcement notes.md
+            printf '```\n\n'
+            cat notes.md
+          } > release.md
+
       - name: Create a github release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
         run: |
-          gh release create ${{ needs.release.outputs.tag }} \
-          --generate-notes --latest --verify-tag dist/*
+          gh release create "${TAG}" \
+          --notes-file release.md --latest --verify-tag dist/*

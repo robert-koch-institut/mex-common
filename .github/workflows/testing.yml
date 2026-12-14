@@ -80,7 +80,7 @@ jobs:
         run: make test
 
       - name: Show container logs
-        if: failure()
+        if: failure() || cancelled()
         run: docker compose logs --no-color --timestamps
 
       - name: Cleanup containers
