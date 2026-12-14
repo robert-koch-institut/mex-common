@@ -7,10 +7,10 @@ from mex.common.models import (
     MergedOrganizationalUnit,
 )
 from mex.common.organigram.extract import extract_organigram_units
-from mex.common.organigram.models import OrganigramUnit
 from mex.common.organigram.transform import (
     transform_organigram_units_to_organizational_units,
 )
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.types import (
     MergedOrganizationIdentifier,
     MergedPrimarySourceIdentifier,
@@ -20,7 +20,7 @@ _TOrganizationalUnit = TypeVar(
     "_TOrganizationalUnit",
     MergedOrganizationalUnit,
     ExtractedOrganizationalUnit,
-    OrganigramUnit,
+    SeedOrganizationalUnit,
 )
 
 
@@ -41,7 +41,7 @@ def get_extracted_organizational_unit_with_parents(
     """
     organigram_units = extract_organigram_units()
 
-    def with_parents(n: str) -> Generator[OrganigramUnit, None, None]:
+    def with_parents(n: str) -> Generator[SeedOrganizationalUnit, None, None]:
         for unit in organigram_units:
             if n == unit.identifier or n in (
                 t.value
@@ -65,7 +65,7 @@ def build_child_map(units: list[_TOrganizationalUnit]) -> dict[str, list[str]]:
     """Builds a dictionary with all children per unit from a list of units.
 
     Args:
-        units: list of organizational units (Extracted, Merged, or OrganigramUnit)
+        units: list of organizational units (Extracted, Merged or Seed)
 
     Returns:
         dict[str, list[str]]: Dictionary with a list of all child unit ids by unit id
@@ -101,7 +101,7 @@ def find_descendants(units: list[_TOrganizationalUnit], parent_id: str) -> list[
     """Find ids of all descendant (great{n}/grand/child) units for any parent unit id.
 
     Args:
-        units: list of organizational units (Extracted, Merged, or OrganigramUnit)
+        units: list of organizational units (Extracted, Merged or Seed)
                 in which to search for descendants
         parent_id: identifier of the parent unit
 

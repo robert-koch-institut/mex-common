@@ -1,7 +1,7 @@
-from mex.common.organigram.models import OrganigramUnit
 from mex.common.organigram.transform import (
     transform_organigram_units_to_organizational_units,
 )
+from mex.common.seed.models import SeedOrganizationalUnit
 from mex.common.testing import Joker
 from mex.common.types import (
     LinkLanguage,
@@ -13,8 +13,8 @@ from mex.common.types import (
 
 
 def test_transform_organigram_units_to_organizational_units(
-    child_unit: OrganigramUnit,
-    parent_unit: OrganigramUnit,
+    child_unit: SeedOrganizationalUnit,
+    parent_unit: SeedOrganizationalUnit,
     extracted_primary_source_ids: dict[str, MergedPrimarySourceIdentifier],
     rki_organization_id: MergedOrganizationIdentifier,
 ) -> None:
