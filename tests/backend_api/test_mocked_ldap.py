@@ -47,7 +47,7 @@ def test_get_functional_accounts(contact_point: ExtractedContactPoint) -> None:
 def test_get_person(frieda_fictitious: ExtractedPerson) -> None:
     connector = BackendApiConnector.get()
 
-    person = connector.get_person(employee_id="71")
+    person = connector.get_person(employee_id="00000000-0000-4000-8000-000000000003")
     assert person == frieda_fictitious
 
     with pytest.raises(EmptySearchResultError, match="Cannot find AD person"):

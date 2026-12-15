@@ -1,11 +1,9 @@
 services:
   slapd:
-    image: thoteam/slapd-server-mock@sha256:f1f976cab47facefc1128d7ebd6b26e20c725fbb990b07e40e79801ec8b77b1f
+    image: ghcr.io/robert-koch-institut/mex-testing/slapd:2.0.0@sha256:a9bed58411e2c7cb8ce037f2a190158039261e13fb19275191e63816b660bcef
     platform: linux/amd64
     ports:
       - 636:636
-    volumes:
-      - ./assets/raw-data/ldap/:/bootstrap/
     healthcheck:
       test: ["CMD", "ldapsearch", "-x", "-o", "tls_reqcert=never", "-H", "ldaps://localhost:636", "-b", "dc=ldapmock,dc=local", "-D", "cn=admin,dc=ldapmock,dc=local", "-w", "adminpass"]
       interval: 10s

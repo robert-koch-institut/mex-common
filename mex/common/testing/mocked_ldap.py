@@ -29,13 +29,13 @@ def ldap_roland_resolved() -> LDAPPerson:
     """Return an LDAPPerson for Roland Resolved."""
     return LDAPPerson(
         sAMAccountName="ResolvedR",
-        employeeID="42",
+        employeeID="00000000-0000-4000-8000-000000000001",
         sn="Resolved",
         givenName=["Roland"],
         displayName="Resolved, Roland",
         objectGUID=UUID(int=1, version=4),
-        department="PARENT-UNIT",
-        departmentNumber="FG99",
+        department="parent-unit",
+        departmentNumber="fg99",
         mail=["resolvedr@rki.de"],
     )
 
@@ -63,12 +63,12 @@ def ldap_juturna_felicitas() -> LDAPPerson:
     """Return an LDAPPerson for Juturna Felicitás."""
     return LDAPPerson(
         sAMAccountName="FelicitasJ",
-        employeeID="70",
+        employeeID="00000000-0000-4000-8000-000000000002",
         sn="Felicitás",
         givenName=["Juturna"],
         displayName="Felicitás, Juturna",
         objectGUID=UUID(int=2, version=4),
-        department="FG99",
+        department="fg99",
         mail=["felicitasj@rki.de"],
     )
 
@@ -96,12 +96,12 @@ def ldap_frieda_fictitious() -> LDAPPerson:
     """Return an LDAPPerson for Frieda Fictitious."""
     return LDAPPerson(
         sAMAccountName="FictitiousF",
-        employeeID="71",
+        employeeID="00000000-0000-4000-8000-000000000003",
         sn="Fictitious",
         givenName=["Frieda"],
         displayName="Fictitious, Frieda, Dr.",
         objectGUID=UUID(int=3, version=4),
-        department="FG99",
+        department="fg99",
         mail=["fictitiousf@rki.de"],
     )
 
@@ -128,11 +128,61 @@ def frieda_fictitious(
 def ldap_contact_point() -> LDAPFunctionalAccount:
     """Return an LDAPFunctionalAccount for a dummy contact point."""
     return LDAPFunctionalAccount(
-        sAMAccountName="ContactC",
+        sAMAccountName="contactc",
         objectGUID=UUID(int=4, version=4),
         mail=["contactc@rki.de"],
         ou=["Funktion"],
     )
+
+
+@pytest.fixture
+def ldap_maxi_mueller() -> LDAPPerson:
+    """Return an LDAPPerson for Maxi Mueller."""
+    return LDAPPerson(
+        sAMAccountName="MuellerM",
+        employeeID="00000000-0000-4000-8000-0000000001b0",
+        sn="Mueller",
+        givenName=["Maxi"],
+        displayName="Maxi Mueller",
+        objectGUID=UUID(int=432, version=4),
+        department="fg99",
+        departmentNumber="Abteilung_21",
+        mail=["muellerm@rki.de"],
+    )
+
+
+@pytest.fixture
+def ldap_eidur_example() -> LDAPPerson:
+    """Return an LDAPPerson for Eiður Example."""
+    return LDAPPerson(
+        sAMAccountName="ExampleE",
+        employeeID="00000000-0000-4000-8000-000000000315",
+        sn="Example",
+        givenName=["Eiður"],
+        displayName="Eiður Example",
+        objectGUID=UUID(int=789, version=4),
+        department="fg99",
+        departmentNumber="Fachgebiet_99",
+        mail=["examplee@rki.de"],
+    )
+
+
+@pytest.fixture
+def ldap_other_functional_accounts() -> list[LDAPFunctionalAccount]:
+    """Return the remaining functional accounts of the mock server's default seed."""
+    return [
+        LDAPFunctionalAccount(
+            sAMAccountName=name,
+            objectGUID=UUID(int=number, version=4),
+            mail=[mail],
+            ou=["Funktion"],
+        )
+        for name, number, mail in [
+            ("opendata", 5, "opendata@rki.de"),
+            ("help", 123, "help@account.test"),
+            ("info", 543, "info@mail.provider"),
+        ]
+    ]
 
 
 @pytest.fixture
@@ -308,8 +358,23 @@ def mocked_ldap(  # noqa: PLR0913, PLR0917
     ldap_roland_resolved: LDAPPerson,
     ldap_juturna_felicitas: LDAPPerson,
     ldap_frieda_fictitious: LDAPPerson,
+    ldap_maxi_mueller: LDAPPerson,
+    ldap_eidur_example: LDAPPerson,
+    ldap_other_functional_accounts: list[LDAPFunctionalAccount],
 ) -> None:
-    """Run each test with patched connector and/or against a mock server."""
+    """Run each test with patched connector and/or against a mock server.
+
+    The patched connector serves the same actors as the default seed of
+    `ghcr.io/robert-koch-institut/mex-testing/slapd`.
+    """
+    persons: list[LDAPActor] = [
+        ldap_roland_resolved,
+        ldap_juturna_felicitas,
+        ldap_frieda_fictitious,
+        ldap_maxi_mueller,
+        ldap_eidur_example,
+    ]
+    accounts: list[LDAPActor] = [ldap_contact_point, *ldap_other_functional_accounts]
     if request.param == "ldap_patched_connector":
         monkeypatch.setattr(
             LDAPConnector,
@@ -319,28 +384,17 @@ def mocked_ldap(  # noqa: PLR0913, PLR0917
         monkeypatch.setattr(
             LDAPConnector,
             "get_functional_accounts",
-            ldap_mock_searcher(
-                [ldap_contact_point],
-            ),
+            ldap_mock_searcher(accounts),
         )
         monkeypatch.setattr(
             LDAPConnector,
             "get_persons",
-            ldap_mock_searcher(
-                [ldap_roland_resolved, ldap_juturna_felicitas, ldap_frieda_fictitious]
-            ),
+            ldap_mock_searcher(persons),
         )
         monkeypatch.setattr(
             LDAPConnector,
             "get_persons_or_functional_accounts",
-            ldap_mock_query_searcher(
-                [
-                    ldap_roland_resolved,
-                    ldap_juturna_felicitas,
-                    ldap_frieda_fictitious,
-                    ldap_contact_point,
-                ]
-            ),
+            ldap_mock_query_searcher([*persons, *accounts]),
         )
     elif request.param == "ldap_mock_server":
         if "MEX_LDAP_SEARCH_BASE" not in os.environ:

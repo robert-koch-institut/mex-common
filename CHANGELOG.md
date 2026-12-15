@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
+- run the LDAP mock from `ghcr.io/robert-koch-institut/mex-testing/slapd` with its
+  default seed instead of `thoteam/slapd-server-mock` with local LDIF files
+- align `mex.common.testing.mocked_ldap` with that seed: employee IDs are UUIDs,
+  departments are lowercase unit identifiers and the account `ContactC` is `contactc`;
+  add the fixtures `ldap_maxi_mueller`, `ldap_eidur_example` and
+  `ldap_other_functional_accounts`
+
 ### Deprecated
 
 ### Removed

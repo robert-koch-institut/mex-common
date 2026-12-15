@@ -9,11 +9,11 @@ from pytest import MonkeyPatch
 from mex.common.exceptions import EmptySearchResultError, FoundMoreThanOneError
 from mex.common.ldap.connector import LDAPConnector
 
-# expected results derived from `assets/raw-data/ldap/data.ldif.TEMPLATE`
+# expected results derived from the default seed of `mex-testing/slapd`
 FRIEDA_FICTITIOUS = {
-    "department": "FG99",
+    "department": "fg99",
     "displayName": "Fictitious, Frieda, Dr.",
-    "employeeID": "71",
+    "employeeID": "00000000-0000-4000-8000-000000000003",
     "givenName": ["Frieda"],
     "mail": ["fictitiousf@rki.de"],
     "objectGUID": UUID("00000000-0000-4000-8000-000000000003"),
@@ -24,9 +24,15 @@ CONTACT_C = {
     "mail": ["contactc@rki.de"],
     "objectGUID": UUID("00000000-0000-4000-8000-000000000004"),
     "ou": ["Funktion"],
-    "sAMAccountName": "ContactC",
+    "sAMAccountName": "contactc",
 }
-ALL_PERSON_ACCOUNTS = {"ResolvedR", "FelicitasJ", "FictitiousF"}
+ALL_PERSON_ACCOUNTS = {
+    "ResolvedR",
+    "FelicitasJ",
+    "FictitiousF",
+    "MuellerM",
+    "ExampleE",
+}
 
 
 @pytest.mark.parametrize(
@@ -51,7 +57,7 @@ def test_get_persons() -> None:
     assert persons.items[0].model_dump(exclude_defaults=True) == FRIEDA_FICTITIOUS
 
     all_persons = connector.get_persons()
-    assert all_persons.total == 3
+    assert all_persons.total == 5
     assert {p.sAMAccountName for p in all_persons.items} == ALL_PERSON_ACCOUNTS
 
     missing = connector.get_persons(surname="does-not-exist")
@@ -87,7 +93,7 @@ def test_get_persons_or_functional_accounts() -> None:
     assert accounts.items[0].model_dump(exclude_defaults=True) == CONTACT_C
 
     everyone = connector.get_persons_or_functional_accounts(query="*")
-    assert everyone.total == 4
+    assert everyone.total == 9
 
     missing = connector.get_persons_or_functional_accounts(query="does-not-exist")
     assert missing.total == 0
@@ -98,7 +104,7 @@ def test_get_persons_or_functional_accounts() -> None:
 def test_get_person() -> None:
     connector = LDAPConnector.get()
 
-    person = connector.get_person(employee_id="71")
+    person = connector.get_person(employee_id="00000000-0000-4000-8000-000000000003")
     assert person.model_dump(exclude_defaults=True) == FRIEDA_FICTITIOUS
 
     with pytest.raises(EmptySearchResultError, match="Cannot find AD person"):
