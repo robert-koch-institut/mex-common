@@ -7,7 +7,8 @@ from mex.common.backend_api.connector import (
     BackendApiConnector,
     LDAPBackendApiConnector,
 )
-from mex.common.models import ExtractedOrganizationalUnit
+from mex.common.models import ExtractedContactPoint
+from mex.common.types import MergedPrimarySourceIdentifier
 
 
 @pytest.fixture
@@ -35,8 +36,12 @@ def mocked_ldap_backend(monkeypatch: MonkeyPatch) -> MagicMock:
 
 
 @pytest.fixture
-def mocked_units_by_identifier_in_primary_source() -> dict[
-    str, ExtractedOrganizationalUnit
-]:
-    """Return an empty org-unit mapping, for canned actors without a unit."""
-    return {}
+def contact_point(
+    extracted_primary_source_ids: dict[str, MergedPrimarySourceIdentifier],
+) -> ExtractedContactPoint:
+    """Return a dummy extracted contact point as a backend response payload."""
+    return ExtractedContactPoint(
+        hadPrimarySource=extracted_primary_source_ids["ldap"],
+        identifierInPrimarySource="dummy-contact-point",
+        email=["dummy@example.com"],
+    )

@@ -13,14 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - run the LDAP mock from `ghcr.io/robert-koch-institut/mex-testing/slapd` with its
   default seed instead of `thoteam/slapd-server-mock` with local LDIF files
-- align `mex.common.testing.mocked_ldap` with that seed: employee IDs are UUIDs,
-  departments are lowercase unit identifiers and the account `ContactC` is `contactc`;
-  add the fixtures `ldap_maxi_mueller`, `ldap_eidur_example` and
-  `ldap_other_functional_accounts`
+- run the LDAP connector tests only as integration tests against that mock server
 
 ### Deprecated
 
 ### Removed
+
+- BREAKING: `mex.common.testing.mocked_ldap` with the fixtures `mocked_ldap`,
+  `mocked_backend_ldap`, `ldap_roland_resolved`, `roland_resolved` and the other LDAP
+  actors, use the `mex.testing.ldap` pytest plugin from mex-testing instead
 
 ### Fixed
 

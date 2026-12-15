@@ -48,7 +48,7 @@ def test_sanitize_value(value: str, expected: str) -> None:
     assert LDAPConnector._sanitize(value) == expected
 
 
-@pytest.mark.usefixtures("mocked_ldap")
+@pytest.mark.integration
 def test_get_persons() -> None:
     connector = LDAPConnector.get()
 
@@ -65,7 +65,7 @@ def test_get_persons() -> None:
     assert missing.items == []
 
 
-@pytest.mark.usefixtures("mocked_ldap")
+@pytest.mark.integration
 def test_get_functional_accounts() -> None:
     connector = LDAPConnector.get()
 
@@ -78,7 +78,7 @@ def test_get_functional_accounts() -> None:
     assert missing.items == []
 
 
-@pytest.mark.usefixtures("mocked_ldap")
+@pytest.mark.integration
 def test_get_persons_or_functional_accounts() -> None:
     connector = LDAPConnector.get()
 
@@ -100,7 +100,7 @@ def test_get_persons_or_functional_accounts() -> None:
     assert missing.items == []
 
 
-@pytest.mark.usefixtures("mocked_ldap")
+@pytest.mark.integration
 def test_get_person() -> None:
     connector = LDAPConnector.get()
 
@@ -114,7 +114,7 @@ def test_get_person() -> None:
         connector.get_person()
 
 
-@pytest.mark.usefixtures("mocked_ldap")
+@pytest.mark.integration
 def test_get_functional_account() -> None:
     connector = LDAPConnector.get()
 
