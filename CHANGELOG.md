@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - run the LDAP mock from `ghcr.io/robert-koch-institut/mex-testing/slapd` with its
   default seed instead of `thoteam/slapd-server-mock` with local LDIF files
-- run the LDAP connector tests only as integration tests against that mock server
+- add `mex-testing` as a dev dependency and load its `mex.testing.ldap` pytest plugin
+- run the LDAP connector tests with the plugin's `mocked_ldap`, i.e. against a patched
+  connector and, if `MEX_LDAP_SEARCH_BASE` is set, against the slapd mock server
 
 ### Deprecated
 

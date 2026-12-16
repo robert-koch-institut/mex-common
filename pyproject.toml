@@ -24,6 +24,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ipdb>=0.13",
+    "mex-testing>=2,<3",
     "mypy>=1",
     "pandas-stubs",
     "pytest-cov>=7",
@@ -40,6 +41,10 @@ dev = [
 fuzzing = [
     "mex-artificial>=4,<5",
 ]
+
+[tool.uv.sources]
+# TODO: switch to the release of robert-koch-institut/mex-testing#153 once published
+mex-testing = { git = "https://github.com/robert-koch-institut/mex-testing", rev = "5d6b5905bcfb52ac46d447f73007da094332934c" }
 
 [tool.cruft]
 template = "https://github.com/robert-koch-institut/mex-template"

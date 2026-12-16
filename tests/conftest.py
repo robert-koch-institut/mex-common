@@ -26,7 +26,7 @@ from mex.common.wikidata.extract import (
     get_wikidata_organization,
 )
 
-pytest_plugins = ("mex.common.testing.plugin",)
+pytest_plugins = ("mex.common.testing.plugin", "mex.testing.ldap")
 
 
 @pytest.fixture(autouse=True)

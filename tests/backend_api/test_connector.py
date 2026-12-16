@@ -819,7 +819,7 @@ def test_get_functional_accounts_mocked(
 
     connector = BackendApiConnector.get()
     response = connector.get_functional_accounts(
-        mail="dummy@example.com", offset=3, limit=2
+        mail="contactc@rki.de", offset=3, limit=2
     )
 
     assert response.items == [contact_point]
@@ -837,7 +837,7 @@ def test_get_functional_accounts_mocked(
         data=json.dumps(
             {
                 "entityType": ["ExtractedContactPoint"],
-                "mail": "dummy@example.com",
+                "mail": "contactc@rki.de",
                 "skip": 3,
                 "limit": 2,
             }
@@ -883,7 +883,7 @@ def test_get_functional_account_mocked(
     mocked_backend.return_value.json.return_value = mocked_return
 
     connector = BackendApiConnector.get()
-    response = connector.get_functional_account(mail="dummy@example.com")
+    response = connector.get_functional_account(mail="contactc@rki.de")
 
     assert response == contact_point
 
@@ -899,7 +899,7 @@ def test_get_functional_account_mocked(
         data=json.dumps(
             {
                 "entityType": ["ExtractedContactPoint"],
-                "mail": "dummy@example.com",
+                "mail": "contactc@rki.de",
                 "skip": 0,
                 "limit": 2,
             }
@@ -932,4 +932,4 @@ def test_get_functional_account_mocked_multiple_results(
     with pytest.raises(
         FoundMoreThanOneError, match="Found multiple AD functional accounts"
     ):
-        connector.get_functional_account(mail="dummy@example.com")
+        connector.get_functional_account(mail="contactc@rki.de")
