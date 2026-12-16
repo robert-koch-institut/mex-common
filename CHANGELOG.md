@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
+- `transform_organigram_units_to_organizational_units` returns every parent unit
+  before its children, so the units can be ingested in order, and raises an `MExError`
+  when the parent units form a cycle
+
 ### Deprecated
 
 ### Removed

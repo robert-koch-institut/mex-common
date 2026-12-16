@@ -1,3 +1,6 @@
+import pytest
+
+from mex.common.exceptions import MExError
 from mex.common.organigram.transform import (
     transform_organigram_units_to_organizational_units,
 )
@@ -67,3 +70,47 @@ def test_transform_organigram_units_to_organizational_units(
         ],
         "entityType": "ExtractedOrganizationalUnit",
     }
+
+
+def test_transform_organigram_units_to_organizational_units_parents_first(
+    child_unit: SeedOrganizationalUnit,
+    parent_unit: SeedOrganizationalUnit,
+    extracted_primary_source_ids: dict[str, MergedPrimarySourceIdentifier],
+    rki_organization_id: MergedOrganizationIdentifier,
+) -> None:
+    grandchild_unit = SeedOrganizationalUnit(
+        identifier="grandchild-unit",
+        name=[Text(value="Grandchild Unit", language=TextLanguage.EN)],
+        parentUnit="child-unit",
+    )
+    extracted_units = transform_organigram_units_to_organizational_units(
+        [grandchild_unit, child_unit, parent_unit],
+        extracted_primary_source_ids["organigram"],
+        rki_organization_id,
+    )
+
+    assert [u.identifierInPrimarySource for u in extracted_units] == [
+        "parent-unit",
+        "child-unit",
+        "grandchild-unit",
+    ]
+
+
+def test_transform_organigram_units_to_organizational_units_cycle(
+    extracted_primary_source_ids: dict[str, MergedPrimarySourceIdentifier],
+    rki_organization_id: MergedOrganizationIdentifier,
+) -> None:
+    units = [
+        SeedOrganizationalUnit(
+            identifier=identifier,
+            name=[Text(value=identifier, language=TextLanguage.EN)],
+            parentUnit=parent,
+        )
+        for identifier, parent in [("unit-a", "unit-b"), ("unit-b", "unit-a")]
+    ]
+    with pytest.raises(MExError, match="cycle"):
+        transform_organigram_units_to_organizational_units(
+            units,
+            extracted_primary_source_ids["organigram"],
+            rki_organization_id,
+        )
