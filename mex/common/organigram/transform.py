@@ -1,5 +1,7 @@
 from collections.abc import Iterable
+from graphlib import CycleError, TopologicalSorter
 
+from mex.common.exceptions import MExError
 from mex.common.identity import get_provider
 from mex.common.logging import logger
 from mex.common.models import (
@@ -43,6 +45,34 @@ def transform_organigram_unit_to_extracted_organizational_unit(
     )
 
 
+def _sort_parents_first(
+    units_by_id: dict[str, SeedOrganizationalUnit],
+) -> list[SeedOrganizationalUnit]:
+    """Order units so that every parent unit comes before its children.
+
+    Args:
+        units_by_id: Organigram units by their identifier
+
+    Raises:
+        MExError: When the parent units form a cycle
+
+    Returns:
+        List of organigram units, parents first
+    """
+    parent_ids_by_id = {
+        unit_id: [unit.parentUnit]
+        if unit.parentUnit and unit.parentUnit in units_by_id
+        else []
+        for unit_id, unit in units_by_id.items()
+    }
+    try:
+        sorted_ids = list(TopologicalSorter(parent_ids_by_id).static_order())
+    except CycleError as error:
+        msg = f"Found a cycle in the organigram parent units: {error.args[1]}"
+        raise MExError(msg) from error
+    return [units_by_id[unit_id] for unit_id in sorted_ids]
+
+
 def transform_organigram_units_to_organizational_units(
     organigram_units: Iterable[SeedOrganizationalUnit],
     primary_source_id: MergedPrimarySourceIdentifier,
@@ -50,15 +80,19 @@ def transform_organigram_units_to_organizational_units(
 ) -> list[ExtractedOrganizationalUnit]:
     """Transform organigram units into ExtractedOrganizationalUnits.
 
-    Beware that the order of the output is not necessarily the order of the input.
+    The output lists every parent unit before its children, so the units can be
+    ingested in order.
 
     Args:
         organigram_units: Iterable of organigram units coming from the JSON file
         primary_source_id: Primary source for organigram
         rki_organization_id: identifier of RKI organization to which the units belong
 
+    Raises:
+        MExError: When the parent units form a cycle
+
     Returns:
-        List of ExtractedOrganizationalUnit
+        List of ExtractedOrganizationalUnit, parents first
     """
     organigram_unit_by_id_in_primary_source = {
         unit.identifier: unit for unit in organigram_units
@@ -77,7 +111,7 @@ def transform_organigram_units_to_organizational_units(
             if unit.parentUnit in organigram_unit_by_id_in_primary_source
             else None,
         )
-        for unit in organigram_unit_by_id_in_primary_source.values()
+        for unit in _sort_parents_first(organigram_unit_by_id_in_primary_source)
     ]
     logger.info("transformed %s organizational units", len(extracted_units))
     return extracted_units
