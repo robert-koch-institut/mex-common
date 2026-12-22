@@ -3,7 +3,6 @@ name: Fuzzing
 on:
   push:
     branches: ["main"]
-    tags: ["**"]
   pull_request:
     types:
       - opened
@@ -29,13 +28,11 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
 
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15"
+          python-version: ${{ matrix.python-version }}
 
       - name: Cache uv and packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -44,10 +41,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          key: uv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
           restore-keys: |
-            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
-            uv-${{ runner.os }}-
+            uv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-${{ matrix.python-version }}-
 
       - name: Install dependencies
         run: |

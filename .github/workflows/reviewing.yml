@@ -6,7 +6,6 @@ on:
       - opened
       - reopened
       - synchronize
-  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,11 +20,6 @@ jobs:
       contents: read
 
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-
       - name: Resolve assignee
         id: resolve
         env:
@@ -59,7 +53,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 2  # merge commit and its parents
 
       - name: Check for CHANGELOG.md changes
         run: |
@@ -68,11 +62,15 @@ jobs:
             exit 0;
           fi
 
-          if git diff --quiet "origin/${{ github.base_ref }}"...HEAD -- "CHANGELOG.md"; then
+          # compare the pull request merge commit with the tip of the base branch
+          status=0
+          git diff --quiet HEAD^1 HEAD -- CHANGELOG.md || status=$?
+          if [ "$status" -eq 0 ]; then
             echo "Error: The CHANGELOG.md has not been modified."
             echo "Please add your changes to CHANGELOG.md before merging."
             exit 1
-          else
-            echo "CHANGELOG.md has been modified."
-            exit 0
+          elif [ "$status" -ne 1 ]; then
+            echo "Error: Could not compare CHANGELOG.md with the base branch."
+            exit "$status"
           fi
+          echo "CHANGELOG.md has been modified."

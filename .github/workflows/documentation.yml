@@ -24,7 +24,6 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup python
@@ -39,10 +38,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          key: uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
           restore-keys: |
-            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
-            uv-${{ runner.os }}-
+            uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-3.15-
 
       - name: Install dependencies
         run: |

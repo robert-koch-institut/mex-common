@@ -3,7 +3,6 @@ name: Cookiecutter
 on:
   push:
     branches: ["main"]
-    tags: ["**"]
   schedule:
     - cron: "14 3 * * 1-5"
       timezone: "Europe/Berlin"
@@ -46,10 +45,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          key: uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
           restore-keys: |
-            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
-            uv-${{ runner.os }}-
+            uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-3.15-
 
       - name: Install dependencies
         run: |
