@@ -78,7 +78,7 @@ uv run pytest --numprocesses=auto --dist=worksteal
 exit /b %errorlevel%
 
 
-:test
+:fuzzing
 @REM run the fuzzing test suite
 echo running fuzzing tests
 uv sync --group fuzzing
