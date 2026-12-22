@@ -1,4 +1,4 @@
-.PHONY: all setup hooks install lint unit test fuzzing wheel docs
+.PHONY: all ensure-uv hooks install lint unit test fuzzing wheel docs
 all: install lint test
 
 SHELL := /bin/bash
@@ -7,18 +7,23 @@ SHELL := /bin/bash
 LATEST = $(shell git describe --tags $(shell git rev-list --tags --max-count=1))
 PWD = $(shell pwd)
 
-setup:
-	# install meta requirements system-wide
-	@ echo installing requirements; \
-	pip --disable-pip-version-check install --force-reinstall -r requirements.txt; \
+UV_VERSION := 0.13.12
+UV_BIN := $(shell command -v uv 2> /dev/null)
+CURRENT_UV_VERSION := $(if $(UV_BIN),$(word 2,$(shell uv --version 2> /dev/null)))
+
+ensure-uv:
+ifneq ($(CURRENT_UV_VERSION),$(UV_VERSION))
+	@echo "Installing uv $(UV_VERSION) (found: $(or $(CURRENT_UV_VERSION),none))..."
+	curl -LsSf https://astral.sh/uv/$(UV_VERSION)/install.sh | sh
+endif
 
 hooks:
 	# install pre-commit hooks when not in CI
 	@ if [ -z "$$CI" ]; then \
-		pre-commit install; \
+		uv run pre-commit install; \
 	fi; \
 
-install: setup hooks
+install: ensure-uv hooks
 	# install packages from lock file in local virtual environment
 	@ echo installing package; \
 	uv sync; \
@@ -26,7 +31,7 @@ install: setup hooks
 lint:
 	# run the linter hooks from pre-commit on all files
 	@ echo linting all files; \
-	pre-commit run --all-files; \
+	uv run pre-commit run --all-files; \
 
 unit:
 	# run the test suite with all unit tests

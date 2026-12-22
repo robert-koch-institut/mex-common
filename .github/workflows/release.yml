@@ -15,11 +15,8 @@ on:
         required: true
 
 env:
-  PIP_DISABLE_PIP_VERSION_CHECK: on
-  PIP_NO_CLEAN: on
-  PIP_NO_INPUT: on
-  PIP_PREFER_BINARY: on
   PY_COLORS: "1"
+  UV_LINK_MODE: copy
   MEX_BOT_EMAIL: mex@rki.de
   MEX_BOT_USER: RKIMetadataExchange
 
@@ -40,26 +37,30 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
-
-      - name: Cache requirements
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-requirements
-        with:
-          path: ~/.cache/pip
-          key: ${{ env.cache-name }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            ${{ env.cache-name }}-
 
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
 
-      - name: Install requirements
-        run: make setup
+      - name: Cache uv and packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin/uv
+            ~/.local/bin/uvx
+            ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          make install
 
       - name: Configure git
         env:
@@ -67,7 +68,7 @@ jobs:
           SIGNING_PUB: ${{ vars.MEX_SIGNING_PUB }}
         run: |
           eval "$(ssh-agent -s)"
-          mex setup-commit-signing
+          uv run mex setup-commit-signing
 
       - name: Release new version
         id: release
@@ -75,7 +76,7 @@ jobs:
           GH_TOKEN: ${{ secrets.MEX_CONTENT_WRITE_TOKEN }}
         run: |
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          mex release ${{ inputs.version }}
+          uv run mex release ${{ inputs.version }}
           echo "tag=$(git describe --abbrev=0 --tags)" >> "$GITHUB_OUTPUT"
 
   distribute:
@@ -93,27 +94,30 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
-          ref: ${{ needs.release.outputs.tag }}
+          fetch-depth: 0
           persist-credentials: false
-
-      - name: Cache requirements
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-requirements
-        with:
-          path: ~/.cache/pip
-          key: ${{ env.cache-name }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            ${{ env.cache-name }}-
 
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
 
-      - name: Install requirements
-        run: make setup
+      - name: Cache uv and packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin/uv
+            ~/.local/bin/uvx
+            ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          make install
 
       - name: Build wheel and sdist distros
         run: |
@@ -124,7 +128,7 @@ jobs:
 
       - name: Sign Python release artifacts
         run: |
-          sigstore sign dist/*
+          uv run sigstore sign dist/*
 
       - name: Draft release announcement
         env:
@@ -136,7 +140,7 @@ jobs:
             -f tag_name="${TAG}" --jq .body > notes.md
           {
             printf '## Announcement\n\n```markdown\n'
-            mex get-announcement notes.md
+            uv run mex get-announcement notes.md
             printf '```\n\n'
             cat notes.md
           } > release.md
