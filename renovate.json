@@ -164,6 +164,18 @@
             "schedule": [
                 "at any time"
             ]
+        },
+        {
+            "description": "Update mex-common and mex-model together in one PR, majors included, because mex-common pins mex-model to a minor version (needs to be configured after the mex packages rule)",
+            "groupName": "mex-common and mex-model",
+            "matchManagers": [
+                "pep621"
+            ],
+            "matchPackageNames": [
+                "mex-common",
+                "mex-model"
+            ],
+            "separateMajorMinor": false
         }
     ],
     "prFooter": "",
