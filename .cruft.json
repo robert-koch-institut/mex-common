@@ -1,6 +1,6 @@
 {
-  "checkout": "2.3.1",
-  "commit": "4b84737eeff4494712a0a496887fdc4d5fa8959c",
+  "checkout": "2.4.0",
+  "commit": "c80c1786644bc4949b83858f7d8b3ba5bd8f7cbc",
   "context": {
     "cookiecutter": {
       "project_name": "common",
@@ -11,7 +11,7 @@
       "python_version_min": "3.11",
       "python_version_max": "3.15",
       "_template": "https://github.com/robert-koch-institut/mex-template",
-      "_commit": "4b84737eeff4494712a0a496887fdc4d5fa8959c"
+      "_commit": "c80c1786644bc4949b83858f7d8b3ba5bd8f7cbc"
     }
   },
   "directory": null,
