@@ -1,4 +1,4 @@
-.PHONY: all setup hooks install lint unit test fuzzing wheel docs
+.PHONY: all ensure-uv hooks install lint unit test fuzzing wheel docs
 all: install lint test
 
 SHELL := /bin/bash
