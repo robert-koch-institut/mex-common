@@ -14,11 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIP_DISABLE_PIP_VERSION_CHECK: on
-  PIP_NO_CLEAN: on
-  PIP_NO_INPUT: on
-  PIP_PREFER_BINARY: on
   PY_COLORS: "1"
+  UV_LINK_MODE: copy
   MEX_BOT_EMAIL: mex@rki.de
   MEX_BOT_USER: RKIMetadataExchange
 
@@ -37,23 +34,27 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Cache requirements
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-requirements
-        with:
-          path: ~/.cache/pip
-          key: ${{ env.cache-name }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            ${{ env.cache-name }}-
-
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
 
-      - name: Install requirements
-        run: make setup
+      - name: Cache uv and packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin/uv
+            ~/.local/bin/uvx
+            ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          make install
 
       - name: Configure git
         env:
@@ -61,16 +62,16 @@ jobs:
           SIGNING_PUB: ${{ vars.MEX_SIGNING_PUB }}
         run: |
           eval "$(ssh-agent -s)"
-          mex setup-commit-signing
+          uv run mex setup-commit-signing
 
       - name: Update template and commit
         id: update
         env:
           GH_TOKEN: ${{ secrets.MEX_COOKIECUTTER_TOKEN }}
         run: |
-          template_url=$(python -c "print(__import__('json').load(open('.cruft.json'))['template'])")
+          template_url=$(uv run python -c "print(__import__('json').load(open('.cruft.json'))['template'])")
           template_tag=$(git ls-remote --tags --sort=-v:refname "${template_url}" | grep -v '\^{}' | head -1 | sed 's|.*refs/tags/||')
-          if cruft check --checkout "${template_tag}"; then
+          if uv run cruft check --checkout "${template_tag}"; then
             echo template is up to date
             exit 0
           fi
@@ -81,7 +82,7 @@ jobs:
           echo "template_tag=${template_tag}" >> "$GITHUB_OUTPUT"
           git checkout main
           git checkout -b cruft/mex-template-${template_tag}
-          cruft update --checkout "${template_tag}" --skip-apply-ask
+          uv run cruft update --checkout "${template_tag}" --skip-apply-ask
           printf '### Changes\n\n- new template %s/releases/tag/%s\n' "$template_url" "$template_tag" > .cruft-pr-body
           sed -i "0,/^### Changes$/{/^### Changes$/{N;N;/\n\n- /{s|\n\n|\n\n- new template ${template_url}/releases/tag/${template_tag}\n|;b;};s|\n\n|\n\n- new template ${template_url}/releases/tag/${template_tag}\n\n|}}" CHANGELOG.md
           if [[ $(find . -type f -name "*.rej" | wc -l) -ne 0 ]]; then

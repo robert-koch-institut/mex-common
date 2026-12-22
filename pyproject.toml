@@ -154,6 +154,16 @@ known-first-party = ["mex", "tests"]
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
+[tool.uv]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'win32' and platform_machine == 'ARM64'",
+]
+
 [build-system]
 requires = ["hatchling>=1.28.0"]
 build-backend = "hatchling.build"

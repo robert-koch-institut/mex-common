@@ -12,11 +12,8 @@ on:
   workflow_dispatch:
 
 env:
-  PIP_DISABLE_PIP_VERSION_CHECK: on
-  PIP_NO_CLEAN: on
-  PIP_NO_INPUT: on
-  PIP_PREFER_BINARY: on
   PY_COLORS: "1"
+  UV_LINK_MODE: copy
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -36,27 +33,8 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
-
-      - name: Cache requirements
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-requirements
-        with:
-          path: ~/.cache/pip
-          key: ${{ env.cache-name }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            ${{ env.cache-name }}-
-
-      - name: Cache environment
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-environment
-        with:
-          path: ~/.cache/uv
-          key: ${{ env.cache-name }}-${{ hashFiles('uv.lock') }}
-          restore-keys: |
-            ${{ env.cache-name }}-
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Cache pre-commit
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -73,9 +51,22 @@ jobs:
         with:
           python-version: "3.15"
 
-      - name: Install requirements
+      - name: Cache uv and packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin/uv
+            ~/.local/bin/uvx
+            ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-
+
+      - name: Install dependencies
         run: |
           echo ${{ matrix.python-version }} > .python-version
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           make install
 
       - name: Run linters
