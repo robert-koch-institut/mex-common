@@ -3,7 +3,7 @@ setlocal EnableDelayedExpansion
 
 set target=%1
 
-set "UV_VERSION=0.13.12"
+set "UV_VERSION=0.13.15"
 
 if "%target%"=="ensure-uv" goto ensure-uv
 if "%target%"=="hooks" goto hooks
@@ -28,7 +28,7 @@ if not "%CURRENT_UV_VERSION%"=="%UV_VERSION%" (
     echo Installing uv %UV_VERSION% ^(found: !FOUND!^)...
     set "PSModulePath="
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/%UV_VERSION%/install.ps1 | iex"
-    if %errorlevel% neq 0 exit /b %errorlevel%
+    if !errorlevel! neq 0 exit /b !errorlevel!
     @REM Ensure uv's default Windows install directory is available in the current session
     set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 )
@@ -39,7 +39,7 @@ exit /b 0
 @REM install pre-commit hooks when not in CI
 if "%CI%"=="" (
     uv run pre-commit install
-    if %errorlevel% neq 0 exit /b %errorlevel%
+    if !errorlevel! neq 0 exit /b !errorlevel!
 )
 exit /b 0
 

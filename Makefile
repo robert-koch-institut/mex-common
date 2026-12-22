@@ -7,7 +7,7 @@ SHELL := /bin/bash
 LATEST = $(shell git describe --tags $(shell git rev-list --tags --max-count=1))
 PWD = $(shell pwd)
 
-UV_VERSION := 0.13.12
+UV_VERSION := 0.13.15
 UV_BIN := $(shell command -v uv 2> /dev/null)
 CURRENT_UV_VERSION := $(if $(UV_BIN),$(word 2,$(shell uv --version 2> /dev/null)))
 
